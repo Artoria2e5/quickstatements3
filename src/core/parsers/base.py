@@ -1,7 +1,33 @@
 import re
 
 from decimal import Decimal
+from typing import Optional, TypeIs, TypeVar
+from ..types import (
+    WDValue,
+    EntityId,
+    _EntityIdValue,
+    _PropertyId,
+    _SourceId,
+    _LexemeId,
+    _FormId,
+    _SenseId,
+    _ItemId,
+    LabelKey,
+    AliasKey,
+    DescriptionKey,
+    SitelinkKey,
+    StatementRank,
+    AttachmentType,
+    String,
+    MonolingualText,
+    Time,
+    GlobeCoordinate,
+    Quantity,
+    SomeValue,
+    NoValue,
+)
 
+T = TypeVar("T")
 
 class ParserException(Exception):
     def __init__(self, message):
@@ -14,42 +40,42 @@ class BaseParser(object):
     Base parser. Can parse basic data ids for wikidata
     """
 
-    def is_valid_property_id(self, value):
+    def is_valid_property_id(self, value: str) -> TypeIs[_PropertyId]:
         """
         Returns True if value is a valid PROPERTY ID
         PXXXX
         """
         return value is not None and re.match("^P\\d+$", value) is not None
 
-    def is_valid_source_id(self, value):
+    def is_valid_source_id(self, value: str) -> TypeIs[_SourceId]:
         """
         Returns True if value is a valid SOURCE ID
         SXXXX
         """
         return value is not None and re.match("^S\\d+$", value) is not None
 
-    def is_valid_lexeme_id(self, value):
+    def is_valid_lexeme_id(self, value: str) -> TypeIs[_LexemeId]:
         """
         Returns True if value is a valid LEXEME ID
         LXXXX
         """
         return value is not None and re.match("^L\\d+$", value) is not None
 
-    def is_valid_form_id(self, value):
+    def is_valid_form_id(self, value: str) -> TypeIs[_FormId]:
         """
         Returns True if value is a valid FORM ID
         LXXXX-FXXXX
         """
         return value is not None and re.match("^L\\d+\\-F\\d+", value) is not None
 
-    def is_valid_sense_id(self, value):
+    def is_valid_sense_id(self, value: str) -> TypeIs[_SenseId]:
         """
         Returns True if value is a valid SENSE ID
         LXXXX-SXXXX
         """
         return value is not None and re.match("^L\\d+\\-S\\d+", value) is not None
 
-    def is_valid_item_id(self, value):
+    def is_valid_item_id(self, value: str) -> TypeIs[_ItemId]:
         """
         Returns True if value is a valid ITEM ID
         QXXXXX
@@ -60,7 +86,7 @@ class BaseParser(object):
             or re.match("^M\\d+$", value) is not None
         )
 
-    def is_valid_entity_id(self, value):
+    def is_valid_entity_id(self, value: str) -> TypeIs[_EntityIdValue]:
         """
         Returns True if value is a valid entity id
 
@@ -77,7 +103,7 @@ class BaseParser(object):
             or re.match(r"^L\d+\-[FS]\d+$", value) is not None
         )
 
-    def is_valid_label(self, value):
+    def is_valid_label(self, value: str) -> TypeIs[LabelKey]:
         """
         Returns True if value is a valid label
         Len
@@ -85,7 +111,7 @@ class BaseParser(object):
         """
         return value is not None and re.match(r"^L[a-z-]{2,}$", value) is not None
 
-    def is_valid_alias(self, value):
+    def is_valid_alias(self, value: str) -> TypeIs[AliasKey]:
         """
         Returns True if value is a valid alias
         Aen
@@ -93,7 +119,7 @@ class BaseParser(object):
         """
         return value is not None and re.match(r"^A[a-z-]{2,}$", value) is not None
 
-    def is_valid_description(self, value):
+    def is_valid_description(self, value: str) -> TypeIs[DescriptionKey]:
         """
         Returns True if value is a valid description
         Den
@@ -101,14 +127,14 @@ class BaseParser(object):
         """
         return value is not None and re.match(r"^D[a-z-]{2,}$", value) is not None
 
-    def is_valid_sitelink(self, value):
+    def is_valid_sitelink(self, value: str) -> TypeIs[SitelinkKey]:
         """
         Returns True if value is a valid sitelink
         Swiki
         """
         return value is not None and re.match(r"^S[a-z]{2,}$", value) is not None
 
-    def is_valid_statement_rank(self, value):
+    def is_valid_statement_rank(self, value: str) -> TypeIs[StatementRank]:
         """
         Returns True if value is a valid statemen rank
         Rdeprecated,  Rnormal,  Rpreferred
@@ -119,7 +145,7 @@ class BaseParser(object):
             and re.match(r"^R(-|0|\+|deprecated|normal|preferred)$", value) is not None
         )
 
-    def get_entity_type(self, entity):
+    def get_entity_type(self, entity: str) -> Optional[AttachmentType]:
         """
         Detects the entity type based on the pattern.
         Returns item, property, lexeme, form, sense if its a valid pattern.
@@ -146,12 +172,12 @@ class BaseParser(object):
                 return "sitelink"
         return None
 
-    def convert_to_utf8(self, s):
+    def convert_to_utf8(self, s: T) -> T:
         if isinstance(s, str):
             return s.encode("utf-8").decode("utf-8")
         return s
 
-    def parse_value_somevalue_novalue(self, v):
+    def parse_value_somevalue_novalue(self, v: str) -> Optional[SomeValue | NoValue]:
         """
         Returns somevalue data if v matches somevalue or novalue
         Returns None otherwise
@@ -160,7 +186,7 @@ class BaseParser(object):
             return {"value": v, "type": v}
         return None
 
-    def parse_value_entity(self, v):
+    def parse_value_entity(self, v: str) -> Optional[EntityId]:
         """
         Returns ITEM data if v matches a valid entity id,
         being an item, a property, a lexeme, a form or a sense.
@@ -180,7 +206,7 @@ class BaseParser(object):
             return {"type": "wikibase-entityid", "value": v.upper()}
         return None
 
-    def parse_value_string(self, v):
+    def parse_value_string(self, v: str) -> Optional[String]:
         """
         Returns string data if v matches a text value, that must be in double quotes:
 
@@ -197,7 +223,7 @@ class BaseParser(object):
             }
         return None
 
-    def parse_value_monolingualtext(self, v):
+    def parse_value_monolingualtext(self, v: str) -> Optional[MonolingualText]:
         """
         Returns monolingualtext data if v matches a monolingual text value:
 
@@ -219,7 +245,7 @@ class BaseParser(object):
             }
         return None
 
-    def parse_value_url(self, v):
+    def parse_value_url(self, v: str) -> Optional[String]:
         """
         Returns url data if v matches a monolingual text value:
 
@@ -237,7 +263,7 @@ class BaseParser(object):
             }
         return None
 
-    def parse_value_commons_media_file(self, v):
+    def parse_value_commons_media_file(self, v: str) -> Optional[String]:
         """
         Returns commons media data if v matches a monolingual text value:
 
@@ -254,7 +280,7 @@ class BaseParser(object):
             }
         return None
 
-    def parse_value_external_id(self, v):
+    def parse_value_external_id(self, v: str) -> Optional[String]:
         """
         Returns external-id data if v matches a monolingual text value:
 
@@ -271,7 +297,7 @@ class BaseParser(object):
             }
         return None
 
-    def parse_value_time(self, v):
+    def parse_value_time(self, v: str) -> Optional[Time]:
         """
         Parses a Wikidata-style time value string with optional precision and calendar model.
 
@@ -326,7 +352,7 @@ class BaseParser(object):
             },
         }
 
-    def parse_value_location(self, v):
+    def parse_value_location(self, v: str) -> Optional[GlobeCoordinate]:
         """
         Parses a geolocation value string, optionally with a custom globe.
 
@@ -407,7 +433,7 @@ class BaseParser(object):
 
         return None
 
-    def parse_value_quantity(self, v):
+    def parse_value_quantity(self, v: str) -> Optional[Quantity]:
         """
         Returns quantity data if v matches one of the following format:
 
@@ -472,7 +498,7 @@ class BaseParser(object):
             }
         return None
 
-    def parse_value(self, v):
+    def parse_value(self, v: str) -> Optional[WDValue]:
         """
         Try to detect if v is a valid entity id, somevalue, novalue, text, monolingual text, time, location or quantity.
         Returns None otherwise
